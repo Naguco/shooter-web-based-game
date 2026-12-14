@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OPERATOR ASSET INSPECTOR — TASK FORCE: LEGACY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e12; color: #eef2f6; font-family: 'Rajdhani', sans-serif; }
+      #viewer-canvas { width: 100%; height: 100%; display: block; }
+      .panel {
+        position: fixed; top: 22px; left: 22px; width: 325px;
+        background: rgba(11, 14, 18, 0.88);
+        border: 1px solid rgba(210, 222, 232, 0.2);
+        border-left: 3px solid #e5a93c;
+        padding: 18px 20px;
+        backdrop-filter: blur(8px);
+      }
+      .kicker { font-size: 11px; letter-spacing: 0.22em; color: #e5a93c; font-weight: 700; }
+      h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; letter-spacing: 0.1em; line-height: 1.05; margin: 2px 0 6px; }
+      .specs { font-size: 12px; color: #8c9aa8; letter-spacing: 0.08em; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; }
+      .group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #8c9aa8; margin: 12px 0 6px; }
+      .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .btn-row.three { grid-template-columns: repeat(3, 1fr); }
+      button {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(210,222,232,0.18);
+        color: #cfd8e2; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+        letter-spacing: 0.12em; padding: 7px 6px; cursor: pointer;
+      }
+      button:hover { background: rgba(255,255,255,0.1); color: #fff; }
+      button.active { background: rgba(229, 169, 60, 0.18); border-color: #e5a93c; color: #fff; }
+      .hint { margin-top: 14px; font-size: 11px; color: #8c9aa8; letter-spacing: 0.08em; line-height: 1.4; }
+      .back-link {
+        display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+        color: #82d95c; text-decoration: none;
+      }
+      #status { position: fixed; bottom: 18px; right: 24px; font-size: 12px; letter-spacing: 0.16em; color: #e5a93c; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <canvas id="viewer-canvas"></canvas>
+    <div class="panel">
+      <div class="kicker">HERO ASSET REVIEW // STEP 1</div>
+      <h1>TACTICAL OPERATOR</h1>
+      <div class="specs" id="mesh-specs">LOADING SWAT.GLB + MIXAMO RIFLE RIG...</div>
+
+      <div class="group-label">CAMERA VIEW</div>
+      <div class="btn-row">
+        <button data-cam="full" class="active">FULL BODY</button>
+        <button data-cam="bust">HELMET &amp; VEST</button>
+        <button data-cam="side">PROFILE / GEAR</button>
+        <button data-cam="back">BACKPACK / RIG</button>
+      </div>
+
+      <div class="group-label">COMBAT ANIMATION</div>
+      <div class="btn-row">
+        <button data-anim="fire" class="active">RIFLE AIM / FIRE</button>
+        <button data-anim="walk">RIFLE WALK</button>
+        <button data-anim="run">RIFLE RUN</button>
+        <button data-anim="death">KIA DEATH</button>
+      </div>
+
+      <div class="group-label">UNIFORM CAMO FINISH</div>
+      <div class="btn-row three">
+        <button data-tint="specops" class="active">SHADOW OPS</button>
+        <button data-tint="ranger">TASK FORCE</button>
+        <button data-tint="desert">DESERT</button>
+      </div>
+
+      <div class="group-label">INSPECT TOOLS</div>
+      <div class="btn-row">
+        <button id="btn-spin">AUTO-ROTATE: OFF</button>
+        <button id="btn-wire">WIREFRAME: OFF</button>
+      </div>
+
+      <div class="hint">Drag to orbit 360° · Scroll to zoom · Right-drag to pan</div>
+      <a class="back-link" href="/">← BACK TO GAME</a>
+    </div>
+    <div id="status">LOADING REAL PBR OPERATOR...</div>
+
+    <script type="module" src="/src/viewer/soldierViewer.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ACR 6.8 ARMORY INSPECTOR — TASK FORCE: LEGACY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e12; color: #eef2f6; font-family: 'Rajdhani', sans-serif; }
+      #viewer-canvas { width: 100%; height: 100%; display: block; }
+      .panel {
+        position: fixed; top: 22px; left: 22px; width: 332px;
+        background: rgba(11, 14, 18, 0.9);
+        border: 1px solid rgba(210, 222, 232, 0.2);
+        border-left: 3px solid #e5a93c;
+        padding: 18px 20px;
+        backdrop-filter: blur(8px);
+      }
+      .kicker { font-size: 11px; letter-spacing: 0.22em; color: #e5a93c; font-weight: 700; }
+      h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; letter-spacing: 0.1em; line-height: 1.02; margin: 2px 0 6px; }
+      h1 span { color: #82d95c; }
+      .specs { font-size: 12px; color: #8c9aa8; letter-spacing: 0.08em; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; }
+      .group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; color: #8c9aa8; margin: 12px 0 6px; }
+      .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .btn-row.three { grid-template-columns: repeat(3, 1fr); }
+      button {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(210,222,232,0.18);
+        color: #cfd8e2; font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+        letter-spacing: 0.12em; padding: 7px 6px; cursor: pointer;
+      }
+      button:hover { background: rgba(255,255,255,0.1); color: #fff; }
+      button.active { background: rgba(229, 169, 60, 0.18); border-color: #e5a93c; color: #fff; }
+      .btn-fire {
+        margin-top: 12px; width: 100%;
+        background: linear-gradient(90deg, #d89b32, #ebb853);
+        border: none; color: #0b0d10; font-size: 16px; padding: 9px;
+      }
+      .btn-fire:hover { filter: brightness(1.08); color: #0b0d10; background: linear-gradient(90deg, #d89b32, #ebb853); }
+      .hint { margin-top: 12px; font-size: 11px; color: #8c9aa8; letter-spacing: 0.08em; line-height: 1.4; }
+      .nav-links { display: flex; gap: 16px; margin-top: 12px; }
+      .nav-links a { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #82d95c; text-decoration: none; }
+      #status { position: fixed; bottom: 18px; right: 24px; font-size: 12px; letter-spacing: 0.16em; color: #e5a93c; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <canvas id="viewer-canvas"></canvas>
+    <div class="panel">
+      <div class="kicker">HERO ASSET REVIEW // STEP 2</div>
+      <h1>ACR 6.8 <span>MW3</span></h1>
+      <div class="specs" id="mesh-specs">LOADING PBR RIFLE MESH...</div>
+
+      <div class="group-label">CAMERA VIEW</div>
+      <div class="btn-row">
+        <button data-cam="hero" class="active">HERO 3/4 PROFILE</button>
+        <button data-cam="receiver">RECEIVER MACRO</button>
+        <button data-cam="hip">FP HIPFIRE</button>
+        <button data-cam="ads">ADS SIGHT VIEW</button>
+      </div>
+
+      <div class="group-label">HI-RES RIFLE ASSET</div>
+      <div class="btn-row three">
+        <button data-model="scar_aaa" class="active">AAA 27K</button>
+        <button data-model="scar_fp">FP + ARMS</button>
+        <button data-model="m4_fp">M4 + ARMS</button>
+      </div>
+
+      <div class="group-label">MW3 FINISH</div>
+      <div class="btn-row">
+        <button data-camo="classic" class="active">MW3 MATTE TAN</button>
+        <button data-camo="native">NATIVE 4K PBR</button>
+        <button data-camo="black">SHADOW MATTE</button>
+        <button data-camo="gold">PRESTIGE GOLD</button>
+      </div>
+
+      <div class="group-label">OPTIC &amp; INSPECT</div>
+      <div class="btn-row">
+        <button id="btn-optic">RED-DOT: OFF</button>
+        <button id="btn-spin">AUTO-ROTATE: OFF</button>
+      </div>
+
+      <button id="btn-fire" class="btn-fire">TEST FIRE (BURST + SHELLS)</button>
+
+      <div class="hint">Drag to orbit 360° · Scroll to zoom · Space to test fire</div>
+      <div class="nav-links">
+        <a href="/soldier-viewer.html">← STEP 1: SOLDIER</a>
+        <a href="/">← GAME</a>
+      </div>
+    </div>
+    <div id="status">LOADING ARMORY PBR...</div>
+
+    <script type="module" src="/src/viewer/weaponViewer.ts"></script>
+  </body>
+</html>

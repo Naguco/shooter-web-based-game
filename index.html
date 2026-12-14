@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TASK FORCE: LEGACY — Tactical Combat Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Tactical Asset Preload Screen -->
+      <div id="loading-overlay">
+        <div class="loading-box">
+          <div class="brand-kicker">TASK FORCE // TACTICAL ENGINE</div>
+          <div class="loading-title">LOADING STRIKEHOUSE ASSETS</div>
+          <div class="loading-bar-track"><div id="loading-bar-fill"></div></div>
+          <div id="loading-status">INITIALIZING REAL PBR &amp; 3D MODELS...</div>
+        </div>
+      </div>
+
+      <!-- Atmospheric Screen Overlays -->
+      <div id="damage-vignette"></div>
+      <div id="damage-indicator-container"></div>
+      <div id="slide-vignette"></div>
+
+      <!-- In-Game Tactical HUD -->
+      <div id="hud" class="hidden">
+        <!-- Top Left: Player-Centered Rotating CoD Minimap -->
+        <div id="radar-panel">
+          <div id="radar-compass">
+            <span id="compass-cardinal">N</span>
+            <span id="compass-deg">000°</span>
+          </div>
+          <div class="radar-frame">
+            <canvas id="radar-canvas" width="188" height="188"></canvas>
+          </div>
+          <div id="radar-status">RADAR // GUNFIRE</div>
+        </div>
+
+        <!-- Top Center: Match Scorebar -->
+        <div id="match-top">
+          <div id="score-banner">
+            <span class="team-tag ally" id="score-ally-label">YOU</span>
+            <span class="score-num ally" id="score-ally">0</span>
+            <span class="score-sep">/</span>
+            <span class="score-limit" id="score-limit">20</span>
+            <span class="score-bar-div"></span>
+            <span class="score-num enemy" id="score-enemy">0</span>
+            <span class="team-tag enemy" id="score-enemy-label">LEADER</span>
+          </div>
+          <div id="match-timer">05:00</div>
+        </div>
+
+        <!-- Top Right: Killfeed -->
+        <div id="killfeed"></div>
+
+        <!-- Center Reticle, Hitmarker, Target ID & Popups -->
+        <div id="reticle-layer">
+          <div id="crosshair">
+            <div class="ch-line ch-top"></div>
+            <div class="ch-line ch-bottom"></div>
+            <div class="ch-line ch-left"></div>
+            <div class="ch-line ch-right"></div>
+            <div class="ch-dot"></div>
+          </div>
+          <div id="sniper-scope" class="hidden">
+            <div class="scope-ring"></div>
+            <div class="scope-h"></div>
+            <div class="scope-v"></div>
+            <div class="scope-mil"></div>
+          </div>
+          <div id="hitmarker">
+            <span class="hm-arm hm-tl"></span>
+            <span class="hm-arm hm-tr"></span>
+            <span class="hm-arm hm-bl"></span>
+            <span class="hm-arm hm-br"></span>
+          </div>
+          <div id="target-id-label" class="hidden"></div>
+          <div id="xp-popup"></div>
+          <div id="streak-banner"></div>
+          <div id="reload-prompt" class="hidden">RELOAD</div>
+          <div id="aa-indicator" class="hidden">AA LOCK</div>
+        </div>
+
+        <!-- Bottom Left: Killstreaks & Health -->
+        <div id="status-bottom-left">
+          <div id="streak-slots">
+            <div class="streak-slot" id="streak-uav">
+              <span class="streak-req">3</span>
+              <span class="streak-name">UAV RECON</span>
+            </div>
+            <div class="streak-slot" id="streak-overdrive">
+              <span class="streak-req">5</span>
+              <span class="streak-name">SPECIALIST</span>
+            </div>
+          </div>
+          <div id="stance-readout">STANDING</div>
+          <div id="health-bar-wrap">
+            <div id="health-bar-fill"></div>
+          </div>
+          <div id="input-mode-badge">KEYBOARD + MOUSE</div>
+        </div>
+
+        <!-- Bottom Right: Weapon Telemetry & Ammo -->
+        <div id="weapon-panel">
+          <div id="weapon-meta">
+            <span id="weapon-game-tag">MW3</span>
+            <span id="weapon-name">ACR 6.8</span>
+          </div>
+          <div id="ammo-readout">
+            <span id="ammo-mag">30</span>
+            <span id="ammo-sep">/</span>
+            <span id="ammo-reserve">150</span>
+          </div>
+          <div id="weapon-slots"></div>
+          <div id="controls-hint"></div>
+        </div>
+      </div>
+
+      <!-- Death / Respawn Overlay -->
+      <div id="death-overlay" class="hidden">
+        <div class="death-card">
+          <div class="death-sub">KILLED IN ACTION</div>
+          <div id="death-killer">ELIMINATED BY HOSTILE</div>
+          <div id="death-timer">REDEPLOYING IN 3.0s</div>
+        </div>
+      </div>
+
+      <!-- After Action Report (Match Over) -->
+      <div id="match-over-overlay" class="hidden">
+        <div class="aar-card">
+          <div class="aar-eyebrow">AFTER ACTION REPORT // STRIKEHOUSE</div>
+          <h1 id="match-result-title">VICTORY</h1>
+          <div id="match-final-stats" class="stats-grid"></div>
+          <div class="aar-actions">
+            <button id="btn-play-again" class="cmd-btn-primary">REDEPLOY</button>
+            <button id="btn-back-menu" class="cmd-btn-ghost">RETURN TO COMMAND</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AAA Call of Duty Left-Blade Command Menu -->
+      <div id="menu-overlay">
+        <aside class="command-blade">
+          <div class="blade-brand">
+            <div class="brand-kicker">TASK FORCE // TACTICAL ENGINE</div>
+            <h1 class="brand-title">LEGACY <span>OPS</span></h1>
+            <div id="controller-status-pill" class="controller-strip disconnected">
+              <span class="dot"></span>
+              <span id="controller-status-text">Waiting for Xbox Controller — Mouse + WASD Ready</span>
+            </div>
+          </div>
+
+          <!-- Tab Strip (Navigable with Mouse OR Xbox LB / RB) -->
+          <nav class="blade-tabs" aria-label="Menu sections">
+            <span class="bumper-badge">LB</span>
+            <button type="button" class="blade-tab active" data-tab="play">DEPLOY</button>
+            <button type="button" class="blade-tab" data-tab="loadout">LOADOUT</button>
+            <button type="button" class="blade-tab" data-tab="controller">CONTROLLER</button>
+            <span class="bumper-badge">RB</span>
+          </nav>
+
+          <div class="blade-body">
+            <!-- TAB 1: DEPLOY / MATCH SETUP -->
+            <section id="tab-play" class="tab-pane active">
+              <div class="mission-brief">
+                <div class="mission-label">ACTIVE THEATER</div>
+                <div class="mission-name">STRIKEHOUSE</div>
+                <div class="mission-meta">3-LANE MILITARY COMPOUND · 56M ARENA · LOCAL BOT AI</div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label">GAME MODE</div>
+                <div class="seg-row" id="mode-seg">
+                  <button type="button" class="seg-btn active" data-value="ffa">FREE-FOR-ALL</button>
+                  <button type="button" class="seg-btn" data-value="tdm">TEAM DEATHMATCH</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label">BOT AI DIFFICULTY</div>
+                <div class="seg-row seg-4" id="diff-seg">
+                  <button type="button" class="seg-btn" data-value="recruit">RECRUIT</button>
+                  <button type="button" class="seg-btn active" data-value="regular">REGULAR</button>
+                  <button type="button" class="seg-btn" data-value="hardened">HARDENED</button>
+                  <button type="button" class="seg-btn" data-value="veteran">VETERAN</button>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <span>BOT COUNT</span>
+                  <strong id="val-bots">6</strong>
+                </div>
+                <input id="range-bots" type="range" min="2" max="10" step="1" value="6" />
+              </div>
+
+              <div class="active-loadout-summary">
+                <div class="als-left">
+                  <span class="als-kicker">PRIMARY WEAPON</span>
+                  <strong id="summary-weapon-name">ACR 6.8</strong>
+                </div>
+                <button type="button" id="btn-jump-loadout" class="btn-outline-sm">CHANGE CLASS</button>
+              </div>
+            </section>
+
+            <!-- TAB 2: CREATE-A-CLASS / WEAPON LOADOUT -->
+            <section id="tab-loadout" class="tab-pane">
+              <div class="field-label">SELECT PRIMARY ARMAMENT</div>
+              <div id="weapon-select-grid" class="weapon-list"></div>
+
+              <div id="weapon-inspector" class="weapon-inspector">
+                <div class="wi-head">
+                  <span id="wi-name">ACR 6.8</span>
+                  <span id="wi-badge" class="wi-badge">MW3 // AR</span>
+                </div>
+                <p id="wi-desc" class="wi-desc"></p>
+                <div id="wi-stats" class="wi-stats"></div>
+              </div>
+
+              <div class="audio-override-strip">
+                <div class="ao-text">
+                  <span id="sound-loader-label">ACR 6.8 AUDIO: MW3 SYNTH</span>
+                  <small>Drop official files in <code>public/sounds/acr68.wav</code> or load below</small>
+                </div>
+                <div class="ao-btns">
+                  <button type="button" id="btn-test-sound" class="btn-outline-sm">TEST</button>
+                  <label for="input-weapon-sound" class="btn-outline-sm accent">LOAD WAV/MP3</label>
+                  <input id="input-weapon-sound" type="file" accept="audio/*" class="hidden" />
+                </div>
+              </div>
+            </section>
+
+            <!-- TAB 3: XBOX CONTROLLER & AIM ASSIST -->
+            <section id="tab-controller" class="tab-pane">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <span>LOOK SENSITIVITY</span>
+                  <strong id="val-sens">6</strong>
+                </div>
+                <input id="range-sens" type="range" min="1" max="14" step="1" value="6" />
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <span>ADS SENSITIVITY</span>
+                  <strong id="val-ads-mult">0.65x</strong>
+                </div>
+                <input id="range-ads-mult" type="range" min="0.3" max="1.2" step="0.05" value="0.65" />
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <span>STICK DEADZONE</span>
+                  <strong id="val-deadzone">0.12</strong>
+                </div>
+                <input id="range-deadzone" type="range" min="0.03" max="0.28" step="0.01" value="0.12" />
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <span>AIM ASSIST STRENGTH</span>
+                  <strong id="val-aa-strength">100%</strong>
+                </div>
+                <input id="range-aa-strength" type="range" min="0" max="1.4" step="0.1" value="1.0" />
+              </div>
+
+              <div class="field-group">
+                <div class="field-label">AIM RESPONSE CURVE</div>
+                <div class="seg-row seg-3" id="curve-seg">
+                  <button type="button" class="seg-btn active" data-value="dynamic">DYNAMIC</button>
+                  <button type="button" class="seg-btn" data-value="standard">STANDARD</button>
+                  <button type="button" class="seg-btn" data-value="linear">LINEAR</button>
+                </div>
+              </div>
+
+              <div class="toggle-strip">
+                <label for="check-aa-snap">ADS SNAP + ROTATIONAL ASSIST</label>
+                <input id="check-aa-snap" type="checkbox" checked />
+              </div>
+              <div class="toggle-strip">
+                <label for="check-invert-y">INVERT LOOK Y-AXIS</label>
+                <input id="check-invert-y" type="checkbox" />
+              </div>
+
+              <div class="gamepad-cal">
+                <div class="stick-pair">
+                  <div class="stick-box">
+                    <canvas id="stick-left-canvas" width="58" height="58"></canvas>
+                    <span>LS</span>
+                  </div>
+                  <div class="stick-box">
+                    <canvas id="stick-right-canvas" width="58" height="58"></canvas>
+                    <span>RS</span>
+                  </div>
+                </div>
+                <div class="bind-summary">
+                  <div><b>LT / RT</b> ADS &amp; Fire</div>
+                  <div><b>LS</b> Sprint &nbsp; <b>B</b> Slide</div>
+                  <div><b>A</b> Jump &nbsp; <b>X</b> Reload &nbsp; <b>Y</b> Swap</div>
+                  <div><b>START</b> Pause / Tune</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="blade-footer">
+            <button id="btn-resume" class="cmd-btn-ghost hidden">RESUME COMBAT</button>
+            <button id="btn-deploy" class="cmd-btn-primary">
+              <span class="xbox-a">A</span>
+              <span id="btn-deploy-label">DEPLOY TO STRIKEHOUSE</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Open Live 3D Battlefield Stamp (Bottom Right) -->
+        <div class="theater-watermark">
+          <div class="tw-sector">SECTOR 04 // STRIKEHOUSE</div>
+          <div class="tw-sub">LIVE ENGINE PREVIEW · PRESS START / ESC ANYTIME</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
